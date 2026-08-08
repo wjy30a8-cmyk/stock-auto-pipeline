@@ -1,0 +1,25 @@
+name: Verify Data Source (最小验证)
+
+# 手动触发（workflow_dispatch）+ 定时触发
+on:
+  workflow_dispatch:        # 先在 Actions 页面手动点一次 Run workflow
+  schedule:
+    - cron: '30 8 * * *'    # UTC 08:30 = 北京时间 16:30（收盘后）
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Run data source verification
+        run: python scripts/verify_data_source.py --date $(date +%Y-%m-%d)
